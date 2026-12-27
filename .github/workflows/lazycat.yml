@@ -1,6 +1,11 @@
-name: Release TinyBox LPK and submit to LazyCat official store
+name: Release TinyBox to MiaoMiao and LazyCat
 on:
   workflow_dispatch:
+    inputs:
+      community_only:
+        description: 仅向喵喵社区商店补发当前版本的 GitHub Release 原包
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -13,7 +18,7 @@ jobs:
           node-version: '24'
       - run: npm test
   lazycat:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.community_only
     needs: test
     permissions:
       contents: write
@@ -21,6 +26,9 @@ jobs:
     uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
     secrets:
       LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}
+      APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
+      APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
+      PRIVATE_STORE_GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}
     with:
       operation: auto
       language: zh-CN
@@ -40,3 +48,72 @@ jobs:
         每次启动恢复「实例设置」中的账户、/workspace 和已挂载的 /exchange 文件。临时安装的软件、系统改动和终端里改的密码会重置。升级前请备份应用数据。
 
         [安装与使用](https://github.com/lazycat-contrib/tinybox-lzcapp#readme) · [TinyBox 对应源码与许可](https://github.com/ca-x/tinybox/releases/tag/v0.1.2)
+
+  # An official review pauses the reusable workflow, including store reconciliation.
+  community:
+    if: github.ref == 'refs/heads/main' && inputs.community_only
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency: lazycat-${{ github.repository }}-all
+    env:
+      PACKAGE_ID: community.lazycat.app.tinybox
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify existing GitHub Release LPK
+        id: asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(awk '/^version: / {print $2}' package.yml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          name="$PACKAGE_ID-$tag.lpk"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name"
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" |
+            jq -er --arg tag "$tag" --arg name "$name" --arg url "$url" '
+              select(.tag_name == $tag and .draft == false and .prerelease == false) |
+              [.assets[] | select(.name == $name and .browser_download_url == $url and .state == "uploaded")] |
+              select(length == 1) | .[0].digest | select(test("^sha256:[a-f0-9]{64}$")) | ltrimstr("sha256:")')
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir dist
+          printf '%s  %s\n' "$sha" "dist/$name" | sha256sum --check --strict
+          printf 'version=%s\npath=%s\nurl=%s\nsha256=%s\n' "$version" "dist/$name" "$url" "$sha" >> "$GITHUB_OUTPUT"
+      - name: Publish only to MiaoMiao
+        id: store
+        uses: ca-x/lazycat-github-action@v1
+        env:
+          APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
+          APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
+          PRIVATE_STORE_GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}
+        with:
+          operation: publish-private
+          config: .github/lazycat-action.yml
+          version: ${{ steps.asset.outputs.version }}
+          lpk-path: ${{ steps.asset.outputs.path }}
+          download-url: ${{ steps.asset.outputs.url }}
+          sha256: ${{ steps.asset.outputs.sha256 }}
+      - name: Verify MiaoMiao catalog version and digest
+        if: fromJSON(steps.store.outputs.store-results).private.skipReason != 'online-version-newer'
+        shell: bash
+        env:
+          STORE_URL: ${{ secrets.APPSTORE_URL }}
+          GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}
+          VERSION: ${{ steps.asset.outputs.version }}
+          SHA256: ${{ steps.asset.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          reply="$RUNNER_TEMP/tinybox-catalog.json"
+          status=$(curl -q --silent --proto '=https' --connect-timeout 10 --max-time 30 \
+            --header "X-Group-Codes: $GROUP_CODES" --output "$reply" --write-out '%{http_code}' \
+            "${STORE_URL%/}/api/v1/packages/$PACKAGE_ID/latest-version")
+          if [[ "$status" == 404 ]]; then
+            echo '::warning::Submission accepted, but not yet visible in the community catalog.'
+            exit 0
+          fi
+          [[ "$status" == 200 ]]
+          jq -e '.packageId == env.PACKAGE_ID and .latestVersion.version == env.VERSION and
+            (.latestVersion.sha256 | ltrimstr("sha256:")) == env.SHA256' "$reply" > /dev/null
+          echo "MiaoMiao catalog verified: $PACKAGE_ID $VERSION sha256:$SHA256"

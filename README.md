@@ -41,7 +41,7 @@ lzc-cli project build -o dist/tinybox.lpk
 
 本地联调可设 `TINYBOX_SRC=/absolute/path/to/tinybox` 替代固定提交，已在该目录执行 `GOOS=linux GOARCH=amd64 make build` 时可再设 `TINYBOX_PREBUILT=1` 复用已有服务端。脚本会重建 `dist/content`。打包不安装、不上传。
 
-## 发布与官方商店提审
+## 发布到喵喵社区商店与官方商店
 
 发布新版本前，同步更新 `package.yml` 版本、上游提交和摘要、发行说明及对应源码链接。推送到 `main` 后手动运行[发布工作流](.github/workflows/lazycat.yml)：
 
@@ -49,11 +49,17 @@ lzc-cli project build -o dist/tinybox.lpk
 gh workflow run lazycat.yml -R lazycat-contrib/tinybox-lzcapp --ref main
 ```
 
-网关测试通过后，[LazyCat GitHub Action](https://github.com/ca-x/lazycat-github-action) 使用组织 Secret `LZC_API_TOKEN` 向**官方商店**提审，私有商店关闭。
+网关测试通过后，[LazyCat GitHub Action](https://github.com/ca-x/lazycat-github-action) 默认发布到**喵喵社区商店**（配置中的 `stores.private`），并向**懒猫官方商店**提审。工作流直接使用组织 Secrets，无需在仓库中填写凭据。
 
 - GitHub Release 已有同版 `community.lazycat.app.tinybox-v<版本>.lpk` 时，下载并核验 SHA-256 后提交原包；新版本则先构建并发布 LPK。
 - [v0.1.2 首次提审](https://github.com/lazycat-contrib/tinybox-lzcapp/actions/runs/52039811989)已按[商店配置](.github/lazycat-action.yml)提交应用介绍和 PC、手机各 3 张截图。后续发布前请确认仓库中的介绍与截图仍适用于新版本。
-- 有版本待审时暂停，已上线相同或更高版本时跳过。提审成功不代表已上架。
+- 两个商店各自跳过已上线的相同或更高版本。官方提审成功不代表已上架；已有版本待审时，默认流程会整体暂停。
+
+**只补发社区商店**：在 Actions 勾选 `community_only`，或执行下面的命令。只使用 `package.yml` 当前版本对应的正式 Release，校验原包后提交下载地址与 SHA-256，再回查社区目录。缺少原包时停止，不重建、不修改 Release，也不触发官方审核。
+
+```sh
+gh workflow run lazycat.yml -R lazycat-contrib/tinybox-lzcapp --ref main -f community_only=true
+```
 
 再分发请保留[第三方许可](https://github.com/ca-x/tinybox/blob/v0.1.2/THIRD-PARTY.md)和对应源码。
 

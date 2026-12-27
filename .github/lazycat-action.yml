@@ -51,4 +51,8 @@ stores:
         - screenshots/mobile-01-terminal.png
         - screenshots/mobile-02-online.png
         - screenshots/mobile-03-settings.png
-  private: {enabled: false}
+  private:
+    enabled: true
+    skip_if_version_exists: true
+    name: TinyBox 开发盒子
+    summary: 在网页终端管理多个 Linux 开发实例，支持在线拉取 OCI 镜像、持久工作区和网盘文件交换。
