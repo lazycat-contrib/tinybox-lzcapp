@@ -4,8 +4,8 @@ umask 022
 cd "$(dirname "$0")/.."
 
 # Public upstream, pinned independently of the packaging repository's HEAD.
-rev=1de7ba9fca421c394fb21f8f88dd1099457645ca
-sha=b9076a1d2ba5bff04f56c07ac0dc798029a63dae705173c8b1664450caea0ec2
+rev=eb4e9033ebfe7ab29ea31a6cdc01451c1ad25ea6
+sha=d4f79c2e82841ac19adbd233234233221e358a664bad40a5f44344bbb89e10f3
 src=${TINYBOX_SRC:-}
 if [ -z "$src" ]; then
   if [ "${TINYBOX_PREBUILT:-0}" = 1 ]; then
@@ -27,8 +27,6 @@ fi
 if [ "${TINYBOX_PREBUILT:-0}" = 1 ]; then
   make -C "$src" guest
 else
-  # The notices step reads license files from the module cache before go build.
-  (cd "$src" && go mod download)
   GOOS=linux GOARCH="${LAZYCAT_TARGET_ARCH:-amd64}" make -C "$src" build
 fi
 # Keep stale files out of the LPK when building over an old checkout.
@@ -36,4 +34,5 @@ rm -rf dist/content
 mkdir -p dist/content/guest
 install -m 755 "$src/bin/tinybox" dist/content/tinybox
 install -m 755 scripts/start.sh dist/content/start.sh
-install -m 644 "$src/guest/manifest.json" "$src/guest/config.json" "$src/guest/alpine.tar.gz" dist/content/guest/
+install -m 644 "$src/guest/manifest.json" "$src/guest/config.json" "$src/guest/alpine.tar.gz" \
+  "$src/guest/config-amd64.json" "$src/guest/alpine-amd64.tar.gz" dist/content/guest/

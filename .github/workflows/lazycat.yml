@@ -31,6 +31,8 @@ jobs:
       changelog: |
         TinyBox · 懒猫微服开发盒子（x86-64，系统 1.6.3+）
 
-        从启动器打开，使用网页终端和独立的 /workspace。右上角「设置」可调整内存预算、默认值，导入 linux/arm64 OCI / Docker 镜像。每位用户可同时运行多个实例，无需 KVM 或 LightOS。关机后系统层会重置。
+        新建实例可从 Arch Linux、Ubuntu、Ubuntu LTS、Debian 预设或自填地址拉取公开 OCI 镜像。内置双架构 Alpine，支持 ARM64 和实验性 AMD64 客机。右上角设置可改 Docker Hub 镜像源、内存预算与新建默认值。
 
-        [安装与使用](https://github.com/lazycat-contrib/tinybox-lzcapp#readme) · [TinyBox 对应源码与许可](https://github.com/ca-x/tinybox/releases/tag/v0.1.0)
+        可为实例设置 Linux 用户名和可选密码，停机后可修改或清除，不改变懒猫登录方式。项目存于独立的 /workspace，系统层重启后重置。升级前请备份应用数据。
+
+        [安装与使用](https://github.com/lazycat-contrib/tinybox-lzcapp#readme) · [TinyBox 对应源码与许可](https://github.com/ca-x/tinybox/releases/tag/v0.1.1)
