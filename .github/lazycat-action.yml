@@ -18,5 +18,33 @@ build:
   run_buildscript: true
 images: []
 stores:
-  official: {enabled: false}
+  official:
+    enabled: false
+    create_if_missing: true
+    skip_if_version_exists: true
+    application:
+      language: zh
+      name: TinyBox 开发盒子
+      brief: 在电脑和手机上管理多个 Linux 实例，打开网页就能用终端
+      description: |-
+        每位用户都有自己的开发盒子。可以同时启动多个 Linux 实例，在网页终端中切换实例、运行脚本。手机端提供 Esc、Tab、Ctrl+C 等快捷键。
+
+        内置 Alpine，也可选择 Arch Linux、Ubuntu、Debian 或输入公开的 OCI 镜像地址，在线拉取并启动。每个实例可单独设置内存、账户、联网和自动启动。用户名和密码可留空，默认使用镜像账户。
+
+        请将项目保存在 /workspace。启用网盘交换目录后，可通过 /exchange 与个人网盘交换文件。重启后保留这两个目录中的文件和实例设置，系统改动、临时安装的软件和终端里改的密码会重置。
+
+        适用于 x86-64 懒猫微服，系统版本需为 1.6.3 或更高。采用软件模拟，无需 KVM 或 LightOS，支持 ARM64 和实验性的 AMD64 客机。适合轻量脚本与开发实验。
+      keywords: Linux,开发工具,终端,虚拟机,OCI
+      source: https://github.com/ca-x/tinybox
+      source_author: ca-x
+      support_pc: true
+      support_mobile: true
+      screenshot_pc_files:
+        - screenshots/pc-01-terminal.png
+        - screenshots/pc-02-online.png
+        - screenshots/pc-03-settings.png
+      screenshot_mobile_files:
+        - screenshots/mobile-01-terminal.png
+        - screenshots/mobile-02-online.png
+        - screenshots/mobile-03-settings.png
   private: {enabled: false}

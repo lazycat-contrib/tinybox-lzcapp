@@ -6,6 +6,16 @@
 
 [下载 LPK](https://github.com/lazycat-contrib/tinybox-lzcapp/releases/latest) · [独立 Docker 部署、NSGo 和 CLI](https://github.com/ca-x/tinybox#readme) · [上游 v0.1.2 与对应源码](https://github.com/ca-x/tinybox/releases/tag/v0.1.2)
 
+## 应用截图
+
+| 多实例与网页终端 | 在线拉取镜像 | 实例设置 |
+| --- | --- | --- |
+| ![PC：切换到 Debian 实例，运行脚本并导出文件](screenshots/pc-01-terminal.png) | ![PC：选用 Ubuntu LTS 镜像和 AMD64 架构](screenshots/pc-02-online.png) | ![PC：设置账户、内存、网络和网盘](screenshots/pc-03-settings.png) |
+| ![手机：终端与底部快捷键](screenshots/mobile-01-terminal.png) | ![手机：选用 Arch Linux 或填写镜像地址](screenshots/mobile-02-online.png) | ![手机：配置实例并开启自动启动](screenshots/mobile-03-settings.png) |
+| [终端竖屏原图](screenshots/portrait/01-terminal.png) | [镜像竖屏原图](screenshots/portrait/02-online.png) | [设置竖屏原图](screenshots/portrait/03-settings.png) |
+
+[打包下载截图（ZIP）](https://github.com/lazycat-contrib/tinybox-lzcapp/releases/download/v0.1.2/tinybox-screenshots-v0.1.2.zip) · 截图来自解包运行的 v0.1.2 LPK，使用模拟网关和演示数据。手机画面由 Chromium 模拟触屏设备截取。发布工具会将图片居中裁为 16:9，因此[商店配置](.github/lazycat-action.yml)引用保留完整手机画面的横版图，不直接上传竖图。
+
 ## 使用
 
 1. 在 **x86-64** 懒猫微服（系统 1.6.3+）上通过开发者工具本地安装 `.lpk`，从自己的启动器打开。请先在测试设备验证登录和文稿挂载。首次进入控制台会弹出重启说明。点「我知道了」后，同一浏览器不再自动提示，右上角问号可随时重看。
@@ -18,7 +28,7 @@
 
 ## 构建
 
-本仓库只包含清单、图标、网关测试和打包脚本。默认下载 `scripts/build.sh` 中指定提交的公开源码，校验 SHA-256，构建包含 Web 资源和许可声明的静态 Linux amd64 服务，再打包 ARM64 和 AMD64 两种 Alpine rootfs。无须私有仓库访问权限。
+本仓库包含清单、图标、商店截图、网关测试和打包脚本。默认下载 `scripts/build.sh` 中指定提交的公开源码，校验 SHA-256，构建包含 Web 资源和许可声明的静态 Linux amd64 服务，再打包 ARM64 和 AMD64 两种 Alpine rootfs。无须私有仓库访问权限。
 
 ```sh
 # Linux 构建机：Go 1.27.5、Node 24+、npm、make、curl、sha256sum
