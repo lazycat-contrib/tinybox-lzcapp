@@ -52,7 +52,7 @@ gh workflow run lazycat.yml -R lazycat-contrib/tinybox-lzcapp --ref main
 网关测试通过后，[LazyCat GitHub Action](https://github.com/ca-x/lazycat-github-action) 使用组织 Secret `LZC_API_TOKEN` 向**官方商店**提审，私有商店关闭。
 
 - GitHub Release 已有同版 `community.lazycat.app.tinybox-v<版本>.lpk` 时，下载并核验 SHA-256 后提交原包；新版本则先构建并发布 LPK。
-- 首次提交或资料缺失时，按[商店配置](.github/lazycat-action.yml)提交应用介绍和 PC、手机各 3 张截图。已审核通过的资料不会被覆盖。
+- [v0.1.2 首次提审](https://github.com/lazycat-contrib/tinybox-lzcapp/actions/runs/52039811989)已按[商店配置](.github/lazycat-action.yml)提交应用介绍和 PC、手机各 3 张截图。后续发布前请确认仓库中的介绍与截图仍适用于新版本。
 - 有版本待审时暂停，已上线相同或更高版本时跳过。提审成功不代表已上架。
 
 再分发请保留[第三方许可](https://github.com/ca-x/tinybox/blob/v0.1.2/THIRD-PARTY.md)和对应源码。
