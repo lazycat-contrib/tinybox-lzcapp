@@ -1,4 +1,4 @@
-name: Build and release LazyCat LPK
+name: Release TinyBox LPK and submit to LazyCat official store
 on:
   workflow_dispatch:
 permissions:
@@ -19,6 +19,8 @@ jobs:
       contents: write
       pull-requests: write
     uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
+    secrets:
+      LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}
     with:
       operation: auto
       language: zh-CN

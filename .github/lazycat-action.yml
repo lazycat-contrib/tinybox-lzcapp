@@ -17,10 +17,14 @@ build:
     - {kind: node, version: '24'}
   run_buildscript: true
 images: []
+release:
+  use_github_release_notes: true
+  store_changelog_format: plain
 stores:
   official:
-    enabled: false
+    enabled: true
     create_if_missing: true
+    continue_if_newer_version: false
     skip_if_version_exists: true
     application:
       language: zh
