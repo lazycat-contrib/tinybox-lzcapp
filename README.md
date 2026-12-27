@@ -4,15 +4,15 @@
 
 `community.lazycat.app.tinybox` 是 [TinyBox](https://github.com/ca-x/tinybox) 的独立打包仓库。每人一个后台服务，浏览器里同时管理多个 Linux 开发实例，自带交互终端。不依赖 LightOS、Docker socket 或 `/dev/kvm`。
 
-[下载 LPK](https://github.com/lazycat-contrib/tinybox-lzcapp/releases/latest) · [独立 Docker 部署、NSGo 和 CLI](https://github.com/ca-x/tinybox#readme) · [上游 v0.1.1 与对应源码](https://github.com/ca-x/tinybox/releases/tag/v0.1.1)
+[下载 LPK](https://github.com/lazycat-contrib/tinybox-lzcapp/releases/latest) · [独立 Docker 部署、NSGo 和 CLI](https://github.com/ca-x/tinybox#readme) · [上游 v0.1.2 与对应源码](https://github.com/ca-x/tinybox/releases/tag/v0.1.2)
 
 ## 使用
 
-1. 在 **x86-64** 懒猫微服（系统 1.6.3+）上通过开发者工具本地安装 `.lpk`，从自己的启动器打开。请先在测试设备验证登录和文稿挂载。
+1. 在 **x86-64** 懒猫微服（系统 1.6.3+）上通过开发者工具本地安装 `.lpk`，从自己的启动器打开。请先在测试设备验证登录和文稿挂载。首次进入控制台会弹出重启说明。点「我知道了」后，同一浏览器不再自动提示，右上角问号可随时重看。
 2. 右上角 **设置 → 资源与默认值** 可改内存总预算、新建实例的镜像、内存、联网、自启和交换目录。设置会持久保存，不用重装应用。默认预算 2048 MiB，可同时分配 4 台 512 MiB 的实例，请给宿主预留额外内存。默认离线；可按实例允许访问公网 TCP 80/443。
 3. **新建实例 → 在线拉取**：选择 Arch Linux（滚动版）、Ubuntu 最新稳定版、Ubuntu LTS 或 Debian stable，或直接填公开 OCI 镜像地址，如 `ubuntu:24.04`。地址可编辑，点「拉取并启动」即可。自动模式优先 ARM64、其次 AMD64，也可手动指定。AMD64 客机支持为实验性功能。离线时可用两种架构的内置 Alpine 3.23.8。
 4. 在 **设置 → 资源与默认值** 填可信 Docker Hub 镜像源（例如 `public.ecr.aws/docker`），留空直连。服务端仅从公网 HTTPS 仓库匿名拉取，不需要给实例联网。**设置 → 镜像管理** 可提前拉取、查看来源和摘要或从 `docker save` / OCI `.tar` 导入。限 512 MiB 归档，需含 `/bin/sh`。仅用可信镜像，不执行 `ENTRYPOINT`。重启复用本地归档。详见[镜像说明](https://github.com/ca-x/tinybox#自定义-oci-镜像)。
-5. **实例账户**：默认 `root`，可输入普通用户名，或留空沿用镜像用户。密码可选，只保存加盐哈希，不替代懒猫登录。停机后可修改密码或明确清除；更换镜像或用户名不会沿用旧密码。自定义账户需要镜像提供[相应工具](https://github.com/ca-x/tinybox#实例用户名和密码)。
+5. **实例账户**：用户名和密码均可选，默认留空沿用镜像用户。填入用户名后可设置密码，只保存加盐哈希，不替代懒猫登录。启动时会恢复实例设置中的账户；终端里手动修改的密码只在本次运行期间有效。停机后可修改密码或明确清除；更换镜像或用户名不会沿用旧密码。自定义账户需要镜像提供[相应工具](https://github.com/ca-x/tinybox#实例用户名和密码)。
 6. 启动后直接在网页终端开发。停机后通过实例名旁的设置按钮可换镜像、调内存和网络等。项目存于 `/workspace`，更换镜像仍保留；系统目录和临时安装的软件在关机或重启时重置。移除仅删除配置，不删除文件或复用旧目录。
 7. 如果有 `/exchange`，可通过个人网盘 `TinyBox/<实例 ID>/` 与该实例交换文件。复制实例链接得到 `lzc://` 直达链接，不含密钥，不会授予权限。
 
@@ -31,7 +31,7 @@ lzc-cli project build -o dist/tinybox.lpk
 
 本地联调可设 `TINYBOX_SRC=/absolute/path/to/tinybox` 替代固定提交，已在该目录执行 `GOOS=linux GOARCH=amd64 make build` 时可再设 `TINYBOX_PREBUILT=1` 复用已有服务端。脚本会重建 `dist/content`。打包不安装、不上传。
 
-发布维护者需同步更新 `package.yml` 版本、上游提交和摘要、发行说明及对应源码链接。`gh workflow run lazycat.yml --ref main` 运行网关测试后用 [LazyCat GitHub Action](https://github.com/ca-x/lazycat-github-action) 构建并发布版本化的 GitHub Release 附件。两个商店均关闭，不需要配置商店凭证。再分发请保留[第三方许可](https://github.com/ca-x/tinybox/blob/v0.1.1/THIRD-PARTY.md)和对应源码。
+发布维护者需同步更新 `package.yml` 版本、上游提交和摘要、发行说明及对应源码链接。`gh workflow run lazycat.yml --ref main` 运行网关测试后用 [LazyCat GitHub Action](https://github.com/ca-x/lazycat-github-action) 构建并发布版本化的 GitHub Release 附件。两个商店均关闭，不需要配置商店凭证。再分发请保留[第三方许可](https://github.com/ca-x/tinybox/blob/v0.1.2/THIRD-PARTY.md)和对应源码。
 
 ## 平台边界
 

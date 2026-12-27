@@ -4,8 +4,8 @@ umask 022
 cd "$(dirname "$0")/.."
 
 # Public upstream, pinned independently of the packaging repository's HEAD.
-rev=eb4e9033ebfe7ab29ea31a6cdc01451c1ad25ea6
-sha=d4f79c2e82841ac19adbd233234233221e358a664bad40a5f44344bbb89e10f3
+rev=2c62376cef39d5ce7ad1494f71697010340e4ab3
+sha=014d9a81b763aa63aff0a2834b93ae0b881786dd5b771d088fae983c41abe2b9
 src=${TINYBOX_SRC:-}
 if [ -z "$src" ]; then
   if [ "${TINYBOX_PREBUILT:-0}" = 1 ]; then

@@ -1,5 +1,5 @@
 package: community.lazycat.app.tinybox
-version: 0.1.1
+version: 0.1.2
 name: TinyBox
 description: Personal Linux development boxes with a Web terminal and ARM64 or AMD64 images pulled from public registries.
 author: ca-x
