@@ -1,0 +1,22 @@
+version: 1
+project:
+  root: .
+  build_config: lzc-build.yml
+  package_file: package.yml
+  output: dist/tinybox.lpk
+  target_arch: amd64
+update:
+  strategy: publish
+  sync_homepage: false
+  sync_license: false
+  version_source:
+    type: git
+build:
+  toolchains:
+    - {kind: go, version: '1.27.5'}
+    - {kind: node, version: '24'}
+  run_buildscript: true
+images: []
+stores:
+  official: {enabled: false}
+  private: {enabled: false}

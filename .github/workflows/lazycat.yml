@@ -1,0 +1,36 @@
+name: Build and release LazyCat LPK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm test
+  lazycat:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
+    with:
+      operation: auto
+      language: zh-CN
+      config: .github/lazycat-action.yml
+      toolchains: go,node
+      go-version: '1.27.5'
+      node-version: '24'
+      keep-alive: false
+      versioned-release-asset: true
+      changelog: |
+        TinyBox · 懒猫微服开发盒子（x86-64，系统 1.6.3+）
+
+        从启动器打开，使用网页终端和独立的 /workspace。右上角「设置」可调整内存预算、默认值，导入 linux/arm64 OCI / Docker 镜像。每位用户可同时运行多个实例，无需 KVM 或 LightOS。关机后系统层会重置。
+
+        [安装与使用](https://github.com/lazycat-contrib/tinybox-lzcapp#readme) · [TinyBox 对应源码与许可](https://github.com/ca-x/tinybox/releases/tag/v0.1.0)

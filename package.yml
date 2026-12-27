@@ -1,0 +1,18 @@
+package: community.lazycat.app.tinybox
+version: 0.1.0
+name: TinyBox
+description: Personal Linux development boxes with a browser terminal and custom ARM64 images.
+author: ca-x
+min_os_version: 1.6.3
+permissions:
+  required:
+    - net.internet
+    - document.read
+    - document.write
+locales:
+  zh:
+    name: TinyBox 开发盒子
+    description: 每位用户可同时运行多个 Linux 实例，自带网页终端、持久工作区和网盘交换目录。支持自定义 ARM64 镜像，无需 KVM 或 LightOS。
+  en:
+    name: TinyBox
+    description: Run multiple Linux instances with a browser terminal, persistent workspaces and custom ARM64 images.

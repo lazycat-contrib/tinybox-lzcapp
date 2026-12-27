@@ -1,0 +1,32 @@
+application:
+  subdomain: tinybox
+  multi_instance: true
+  background_task: true
+  environment:
+    - 'TINYBOX_GATEWAY_KEY={{ stable_secret (printf "tinybox-web-%v" .S.DeployUID) | sha256sum }}'
+    - 'TINYBOX_OWNER={{ .S.DeployUID | toString | sha256sum }}'
+  routes:
+    - /=exec://8080,/lzcapp/pkg/content/start.sh
+  injects:
+    - id: tinybox-login
+      on: request
+      auth_required: true
+      when: ["/api/v1/login"]
+      do:
+        - src: |
+            ctx.headers.del("X-TinyBox-Gateway");
+            ctx.headers.del("Authorization");
+            if (!ctx.safe_uid || ctx.safe_uid !== {{ .S.DeployUID | toString | toJson }} ||
+                ctx.request.method !== "POST" || ctx.request.path !== "/api/v1/login" ||
+                ctx.headers.get("Origin") !== "https://{{ .S.AppDomain }}") {
+              ctx.response.send(403, "Open TinyBox from your own LazyCat launcher.");
+              return;
+            }
+            ctx.headers.set("X-TinyBox-Gateway", "{{ stable_secret (printf "tinybox-web-%v" .S.DeployUID) | sha256sum }}");
+ext_config:
+  enable_document_access: true
+usage: |
+  从启动器打开即可登录。每人一套开发盒子，不申请 LightOS、KVM 或宿主网络权限。
+  在右上角设置内调整总内存和新建默认值，导入 linux/arm64 的 OCI 或 Docker 镜像。实例停机后可更换镜像。
+  /workspace 是持久工作区；/exchange 对应个人网盘 TinyBox 下的实例目录。系统软件包关机后重置。
+  网络默认关闭，创建时可选允许访问公网 TCP 80 / 443。移除实例只移除配置，不会删除工作区和网盘文件。
